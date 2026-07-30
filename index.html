@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CardioTrainer · Ariana Maya</title>
+    <style>
+        /* ----- RESET Y FUENTE ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 20% 30%, #1a2a3a, #0b1a26);
+            padding: 20px;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+        /* Fondo animado con formas */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(255, 107, 107, 0.08), transparent 40%),
+                        radial-gradient(circle at 70% 60%, rgba(78, 205, 196, 0.08), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(255, 230, 109, 0.06), transparent 40%);
+            animation: floatBg 30s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        @keyframes floatBg {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(30px, -20px) rotate(3deg); }
+        }
+
+        .quiz-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 880px;
+        }
+
+        /* ----- TARJETA PRINCIPAL ----- */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 30px 32px 36px;
+            box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* ----- HEADER CON ANIMACIONES ----- */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            gap: 10px;
+        }
+        .quiz-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .quiz-header h1 span {
+            background: none;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+        .user-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(238, 90, 36, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulseBadge 2s infinite;
+        }
+        @keyframes pulseBadge {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .user-badge::before {
+            content: "⚡";
+            font-size: 1.4rem;
+        }
+
+        /* ----- PROGRESO Y PUNTUACIÓN ----- */
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .counter-box {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .counter-box .heart-icon {
+            color: #ff6b6b;
+            animation: heartbeat 1.2s infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+        }
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.1);
+        }
+        .progress-bar .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .score-box {
+            background: #1a2a3a;
+            color: #fff;
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .score-box .star {
+            color: #feca57;
+        }
+
+        /* ----- TARJETA DE PREGUNTA ----- */
+        .question-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 28px 28px 20px;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #ff6b6b, #48dbfb);
+            border-radius: 0 4px 4px 0;
+        }
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0b1a26;
+            line-height: 1.4;
+            margin-bottom: 22px;
+            padding-left: 12px;
+        }
+        .question-text .q-icon {
+            margin-right: 10px;
+            font-size: 1.6rem;
+        }
+
+        /* ----- OPCIONES ----- */
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 640px) {
+            .options-list {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 500;
+            color: #1a2a3a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            position: relative;
+        }
+        .option-item:hover:not(.disabled) {
+            background: #eef3f7;
+            border-color: #b0d0e0;
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 16px -8px rgba(0,0,0,0.08);
+        }
+        .option-item.selected {
+            background: #d4e8f5;
+            border-color: #1a6a8a;
+            transform: scale(1.02);
+        }
+        .option-item.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: popCorrect 0.3s ease;
+        }
+        .option-item.wrong {
+            background: #f8dddd;
+            border-color: #dc3545;
+            animation: shake 0.3s ease;
+        }
+        @keyframes popCorrect {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .option-item.disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+        .option-item input[type="radio"] {
+            display: none;
+        }
+        .option-letter {
+            font-weight: 800;
+            color: #1a6a8a;
+            background: #e2ecf5;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .option-item.correct .option-letter {
+            background: #28a745;
+            color: #fff;
+        }
+        .option-item.wrong .option-letter {
+            background: #dc3545;
+            color: #fff;
+        }
+        .option-item.selected .option-letter {
+            background: #1a6a8a;
+            color: #fff;
+        }
+
+        /* ----- FEEDBACK ----- */
+        .feedback-box {
+            margin-top: 22px;
+            padding: 18px 22px;
+            border-radius: 24px;
+            background: #f1f7fc;
+            border-left: 8px solid #1a6a8a;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+        .feedback-box.show {
+            display: block;
+        }
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .feedback-box .result-icon {
+            font-size: 1.8rem;
+            margin-right: 12px;
+        }
+        .feedback-box .explanation {
+            margin-top: 10px;
+            background: rgba(255,255,255,0.7);
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid #d5e3ed;
+            color: #1f4b61;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        /* ----- BOTONES ----- */
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 14px 34px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1a6a8a, #0f4a62);
+            color: #fff;
+            box-shadow: 0 8px 20px -6px rgba(26, 106, 138, 0.4);
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 28px -8px rgba(26, 106, 138, 0.5);
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: #e2ecf5;
+            color: #1a2a3a;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #d0deea;
+            transform: translateY(-3px);
+        }
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            color: #fff;
+            box-shadow: 0 8px 20px -6px rgba(40, 167, 69, 0.4);
+        }
+        .btn-success:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 28px -8px rgba(40, 167, 69, 0.5);
+        }
+
+        /* ----- PANTALLA DE RESULTADOS ----- */
+        .result-screen {
+            text-align: center;
+            padding: 30px 10px 10px;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .result-screen .big-score {
+            font-size: 4.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            padding: 0 20px;
+            margin: 16px 0;
+            letter-spacing: 2px;
+        }
+        .result-screen .message {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a2a3a;
+            margin-bottom: 24px;
+        }
+        .result-screen .message .emoji {
+            font-size: 2rem;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 640px) {
+            .quiz-container { padding: 20px 16px; }
+            .quiz-header h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.15rem; }
+            .option-item { padding: 14px 16px; }
+            .btn { padding: 12px 24px; width: 100%; justify-content: center; }
+            .actions { flex-direction: column; }
+            .user-badge { font-size: 0.85rem; padding: 6px 16px; }
+            .score-box { font-size: 0.9rem; padding: 4px 14px; }
+        }
+        @media (max-width: 400px) {
+            .question-text { font-size: 1rem; }
+            .option-item { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+    <div class="quiz-container" id="app">
+        <!-- HEADER -->
+        <div class="quiz-header">
+            <h1>❤️ Cardio<span>Trainer</span></h1>
+            <div class="user-badge">Ariana Maya</div>
+        </div>
+
+        <!-- PROGRESO -->
+        <div class="progress-area">
+            <div class="counter-box">
+                <span class="heart-icon">❤️</span>
+                <span id="counterText">1 / 36</span>
+            </div>
+            <div class="progress-bar">
+                <div class="fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div class="score-box">
+                <span class="star">⭐</span>
+                <span id="scoreDisplay">0 pts</span>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DINÁMICO -->
+        <div id="mainContent"></div>
+    </div>
+</div>
+
+<script>
+    // ==============================================================
+    //  BASE DE DATOS: 36 PREGUNTAS (todas las fichas cubiertas)
+    // ==============================================================
+    const questions = [
+        // --- TETRALOGÍA DE FALLOT (5) ---
+        {
+            q: '¿Cuál es la cardiopatía cianótica más frecuente en niños >1 año?',
+            opts: ['Transposición de grandes arterias', 'Tetralogía de Fallot', 'Atresia tricúspide', 'Canal AV'],
+            correct: 1,
+            expl: 'La Tetralogía de Fallot es la cianótica más frecuente después del primer año (5-7% de las CC).'
+        },
+        {
+            q: '¿Qué hallazgo radiológico es característico de la Tetralogía de Fallot?',
+            opts: ['Corazón en bota', 'Huevo con pedículo estrecho', 'Cardiomegalia con punta levantada', 'Nariz de perro'],
+            correct: 0,
+            expl: 'Rx: silueta en "bota" (coeur en sabot) y oligohemia pulmonar.'
+        },
+        {
+            q: 'Durante un "spell" hipoxémico en TOF, ¿qué ocurre con el soplo?',
+            opts: ['Aumenta por hiperflujo', 'Disminuye por aumento del shunt D-I', 'No cambia', 'Desaparece'],
+            correct: 1,
+            expl: 'El soplo disminuye porque aumenta el cortocircuito derecha-izquierda.'
+        },
+        {
+            q: '¿Cuál NO es componente de la Tetralogía de Fallot?',
+            opts: ['CIV', 'Estenosis pulmonar', 'Cabalgamiento aórtico', 'Hipertrofia ventricular izquierda'],
+            correct: 3,
+            expl: 'Los 4 componentes: CIV, EP, cabalgamiento aórtico e HVD (no HVI).'
+        },
+        {
+            q: '¿Qué síndrome se asocia en un 15% de los casos de TOF?',
+            opts: ['Síndrome de Down', 'DiGeorge (22q11)', 'Williams', 'Noonan'],
+            correct: 1,
+            expl: 'El 15% de TOF tiene deleción 22q11 (síndrome de DiGeorge).'
+        },
+        // --- TRANSPOSICIÓN DE GRANDES ARTERIAS (5) ---
+        {
+            q: '¿Cuál es la segunda causa de cianosis en el RN?',
+            opts: ['Tetralogía de Fallot', 'Transposición de grandes arterias', 'Atresia tricúspide', 'Estenosis pulmonar'],
+            correct: 1,
+            expl: 'La TGA es la segunda causa de cianosis neonatal (5-7% de CC, 2:1 varones).'
+        },
+        {
+            q: 'En TGA, ¿cómo se describen las circulaciones?',
+            opts: ['En serie', 'En paralelo', 'Derivación izquierda-derecha', 'Sin comunicación'],
+            correct: 1,
+            expl: 'Circulaciones en paralelo; la supervivencia depende de la mezcla (CIA, CIV, PCA).'
+        },
+        {
+            q: '¿Qué hallazgo radiológico es típico de la TGA?',
+            opts: ['Corazón en bota', 'Huevo con pedículo estrecho', 'Cardiomegalia con punta levantada', 'Nariz de perro'],
+            correct: 1,
+            expl: 'Rx: "huevo con pedículo estrecho" e hiperflujo pulmonar.'
+        },
+        {
+            q: 'RN con cianosis precoz (<24h) y poco soplo, ¿qué debe sospecharse?',
+            opts: ['Tetralogía de Fallot', 'Transposición de grandes arterias', 'Atresia tricúspide', 'Canal AV'],
+            correct: 1,
+            expl: 'La TGA cursa con cianosis precoz y ausencia de soplo si el septum está íntegro.'
+        },
+        {
+            q: '¿Qué alteración ECG es característica de la TGA?',
+            opts: ['Eje izquierdo + HVI', 'HVD sin Q en V5-V6', 'Eje derecho + HVD', 'Bloqueo de rama derecha'],
+            correct: 2,
+            expl: 'La TGA muestra desviación del eje a la derecha e hipertrofia ventricular derecha (HVD).'
+        },
+        // --- CANAL AV (5) ---
+        {
+            q: '¿Con qué síndrome se asocia el Canal AV en un 40-50%?',
+            opts: ['Williams', 'Down', 'Noonan', 'DiGeorge'],
+            correct: 1,
+            expl: 'El 40-50% de los canal AV tienen trisomía 21 (Síndrome de Down).'
+        },
+        {
+            q: '¿Cuál es el hallazgo ECG patognomónico del Canal AV?',
+            opts: ['Eje derecho + HVD', 'Eje izquierdo marcado (-30 a -90°) + HBAI + PR largo', 'HVI con sobrecarga', 'Ausencia de Q en V5-V6'],
+            correct: 1,
+            expl: 'ECG: eje izquierdo marcado, hemibloqueo anterior izquierdo y PR prolongado.'
+        },
+        {
+            q: '¿Cuáles son los componentes anatómicos del Canal AV?',
+            opts: ['CIA ostium primum + CIV + válvula AV común', 'CIA ostium secundum + CIV + válvula AV común', 'CIV + estenosis pulmonar', 'CIA + CIV + HVD'],
+            correct: 0,
+            expl: 'Incluye CIA ostium primum, CIV y válvula atrioventricular común.'
+        },
+        {
+            q: '¿Qué soplos se auscultan en el Canal AV?',
+            opts: ['Eyectivo 2do EICD', 'Holosistólico BEI + diastólico de IM en ápex', 'Eyectivo 2do EICI que aumenta en inspiración', 'Continuo'],
+            correct: 1,
+            expl: 'Se auscultan soplos de CIV (holosistólico) y de insuficiencia mitral (diastólico en ápex).'
+        },
+        {
+            q: '¿Qué hallazgo ecocardiográfico es característico del Canal AV?',
+            opts: ['Válvula en domo', '5 valvas en válvula común', 'Válvula bicúspide', 'VD hipoplásico'],
+            correct: 1,
+            expl: 'El eco muestra una válvula AV común con 5 valvas.'
+        },
+        // --- ENDOCARDITIS INFECCIOSA (5) ---
+        {
+            q: '¿Cuál es el agente más frecuente en endocarditis aguda en niños?',
+            opts: ['Streptococcus viridans', 'Staphylococcus aureus', 'HACEK', 'Enterococcus'],
+            correct: 1,
+            expl: 'La forma aguda es por S. aureus; la subaguda por S. viridans.'
+        },
+        {
+            q: '¿Cuál es un fenómeno VASCULAR (no inmune) de la endocarditis?',
+            opts: ['Nódulos de Osler', 'Manchas de Janeway', 'Petequias', 'Hematuria'],
+            correct: 1,
+            expl: 'Janeway: máculas indoloras (vascular). Osler: nódulos dolorosos (inmune).'
+        },
+        {
+            q: 'Según Duke, ¿cuáles son dos criterios mayores?',
+            opts: ['Hemocultivo + vegetación en eco', 'Fiebre + soplo nuevo', 'Fenómenos vasculares + inmunes', 'Hematuria + petequias'],
+            correct: 0,
+            expl: 'Criterios mayores: hemocultivo positivo y evidencia ecocardiográfica de vegetación.'
+        },
+        {
+            q: '¿Qué hallazgo auscultatorio sugiere endocarditis en cardiópata?',
+            opts: ['Soplo que disminuye con Valsalva', 'Soplo nuevo o cambio de soplo', 'S2 único', 'Frote pericárdico'],
+            correct: 1,
+            expl: 'La aparición de un soplo nuevo o cambio de soplo es clave.'
+        },
+        {
+            q: '¿Qué grupo bacteriano se asocia a mala higiene dental?',
+            opts: ['Staphylococcus', 'Streptococcus viridans', 'HACEK', 'Enterococcus'],
+            correct: 2,
+            expl: 'El grupo HACEK se relaciona con mala higiene dental.'
+        },
+        // --- ESTENOSIS AÓRTICA (5) ---
+        {
+            q: '¿Cuál es la tríada clásica de la estenosis aórtica severa?',
+            opts: ['Disnea, angina, síncope de esfuerzo', 'Fatiga, cianosis, acropaquia', 'Taquipnea, diaforesis, mala ganancia', 'Fiebre, soplo nuevo, hematuria'],
+            correct: 0,
+            expl: 'Tríada: disnea, angina y síncope de esfuerzo.'
+        },
+        {
+            q: '¿Qué tipo de pulso se palpa en la estenosis aórtica?',
+            opts: ['Pulso saltón', 'Parvus et tardus', 'Bisferiens', 'Alternante'],
+            correct: 1,
+            expl: 'Pulso parvus (débil) et tardus (tardío).'
+        },
+        {
+            q: '¿Cómo se comporta el soplo de la EA con Valsalva?',
+            opts: ['Aumenta', 'Disminuye', 'No cambia', 'Desaparece'],
+            correct: 1,
+            expl: 'El soplo eyectivo de la EA disminuye con Valsalva (disminución del retorno venoso).'
+        },
+        {
+            q: '¿Cuál es la causa más frecuente de EA valvular?',
+            opts: ['Válvula bicúspide (50-80%)', 'Membrana subvalvular', 'Estrechez supravalvular (Williams)', 'Válvula en domo'],
+            correct: 0,
+            expl: 'La válvula aórtica bicúspide es la causa más común.'
+        },
+        {
+            q: '¿Dónde se ausculta el soplo eyectivo de la EA y hacia dónde irradia?',
+            opts: ['2do EICD, irradia a carótidas', '2do EICI, irradia a axila', 'Ápex, irradia a cuello', 'Borde esternal izquierdo, irradia a espalda'],
+            correct: 0,
+            expl: 'Soplo eyectivo en el 2do EICD que irradia a las carótidas.'
+        },
+        // --- ESTENOSIS PULMONAR (5) ---
+        {
+            q: '¿Cómo se comporta el soplo de la EP con la inspiración?',
+            opts: ['Disminuye', 'Aumenta', 'No cambia', 'Desaparece'],
+            correct: 1,
+            expl: 'El soplo de la EP aumenta con la inspiración (signo de Rivero-Carvallo).'
+        },
+        {
+            q: '¿Qué hallazgo radiológico es característico de la EP valvular?',
+            opts: ['Corazón en bota', 'Nariz de perro (dilatación postestenótica)', 'Huevo con pedículo', 'Cardiomegalia con punta levantada'],
+            correct: 1,
+            expl: 'Rx: tronco pulmonar dilatado postestenótico ("nariz de perro").'
+        },
+        {
+            q: '¿Qué síndrome se asocia con la estenosis pulmonar?',
+            opts: ['Williams', 'Noonan', 'Down', 'DiGeorge'],
+            correct: 1,
+            expl: 'La EP puede asociarse al síndrome de Noonan.'
+        },
+        {
+            q: 'En la EP, ¿qué componente del S2 está disminuido?',
+            opts: ['A2', 'P2', 'Ambos', 'No se modifica'],
+            correct: 1,
+            expl: 'El componente pulmonar (P2) está disminuido o ausente.'
+        },
+        {
+            q: '¿Cuál es una causa de EP supravalvular?',
+            opts: ['Válvula bicúspide', 'Rubéola congénita', 'Hipertrofia del VD', 'Membrana subvalvular'],
+            correct: 1,
+            expl: 'La rubéola congénita puede causar estenosis pulmonar supravalvular.'
+        },
+        // --- ATRESIA TRICÚSPIDE (6) ---
+        {
+            q: '¿Cuál es la tercera causa de cianosis en el RN?',
+            opts: ['Tetralogía de Fallot', 'Transposición de grandes arterias', 'Atresia tricúspide', 'Canal AV'],
+            correct: 2,
+            expl: 'La atresia tricúspide es la 3ra causa de cianosis neonatal (1-3% de CC).'
+        },
+        {
+            q: '¿Qué hallazgo ECG es típico en atresia tricúspide cianótica?',
+            opts: ['Eje derecho + HVD', 'Eje izquierdo + HVI + sin fuerzas derechas', 'HVI con sobrecarga', 'Bloqueo de rama derecha'],
+            correct: 1,
+            expl: 'ECG: eje izquierdo, HVI y ausencia de fuerzas derechas (sin Q en V5-V6).'
+        },
+        {
+            q: 'En atresia tricúspide, la presencia de EP asociada produce:',
+            opts: ['Insuficiencia cardíaca por hiperflujo', 'Cianosis severa', 'Soplo sistólico de regurgitación', 'Hipertensión pulmonar'],
+            correct: 1,
+            expl: 'Si hay EP, el flujo pulmonar está reducido, agravando la cianosis.'
+        },
+        {
+            q: '¿Qué estructura está ausente en la atresia tricúspide?',
+            opts: ['Válvula pulmonar', 'Válvula tricúspide', 'Ventrículo izquierdo', 'Aorta'],
+            correct: 1,
+            expl: 'No hay válvula tricúspide y el VD es hipoplásico.'
+        },
+        {
+            q: '¿De qué depende el flujo pulmonar en la atresia tricúspide?',
+            opts: ['De la CIA y CIV', 'Del ductus arterioso', 'De la válvula aórtica', 'De la CIA sola'],
+            correct: 0,
+            expl: 'Depende de la CIA (mezcla) y de la CIV (paso al VD).'
+        },
+        {
+            q: '¿Cuál es el aspecto radiológico de la atresia tricúspide?',
+            opts: ['Corazón en bota', 'Cardiomegalia con punta levantada + oligo/hiperflujo', 'Huevo con pedículo', 'Nariz de perro'],
+            correct: 1,
+            expl: 'Rx: cardiomegalia con punta levantada y flujo pulmonar variable.'
+        },
+        // --- PREGUNTAS MIXTAS / COMPARATIVAS (5) ---
+        {
+            q: '¿Qué diferencia a la TOF de la TGA en la Rx de tórax?',
+            opts: ['TOF: hiperflujo, TGA: oligohemia', 'TOF: oligohemia, TGA: hiperflujo', 'Ambas hiperflujo', 'Ambas oligohemia'],
+            correct: 1,
+            expl: 'TOF: oligohemia; TGA: hiperflujo (salvo que tenga EP).'
+        },
+        {
+            q: '¿Cuál es la CC más frecuentemente asociada al Síndrome de Down?',
+            opts: ['Tetralogía de Fallot', 'Canal AV', 'Transposición de grandes arterias', 'Atresia tricúspide'],
+            correct: 1,
+            expl: 'El Canal AV tiene una fuerte asociación (40-50%).'
+        },
+        {
+            q: '¿Qué soplo aumenta con la inspiración y cuál NO?',
+            opts: ['EP (aumenta), EA (no)', 'EA (aumenta), EP (no)', 'Ambos aumentan', 'Ambos disminuyen'],
+            correct: 0,
+            expl: 'El soplo de la EP aumenta en inspiración, el de la EA no (dato clave diferencial).'
+        },
+        {
+            q: '¿Cuál de estas cardiopatías se presenta con cianosis e hiperflujo pulmonar en Rx?',
+            opts: ['Tetralogía de Fallot', 'Atresia tricúspide con EP', 'Transposición de grandes arterias (sin EP)', 'Estenosis pulmonar severa'],
+            correct: 2,
+            expl: 'La TGA sin EP presenta hiperflujo pulmonar; las otras suelen tener oligohemia.'
+        },
+        {
+            q: 'En endocarditis, ¿qué fenómeno es doloroso y se localiza en los pulpejos?',
+            opts: ['Manchas de Janeway', 'Nódulos de Osler', 'Hemorragias en astilla', 'Petequias'],
+            correct: 1,
+            expl: 'Los nódulos de Osler son lesiones dolorosas en los pulpejos (fenómeno inmune).'
+        }
+    ];
+
+    // ==============================================================
+    //  MOTOR DEL QUIZ
+    // ==============================================================
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    const mainEl = document.getElementById('mainContent');
+    const counterText = document.getElementById('counterText');
+    const progressFill = document.getElementById('progressFill');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        const total = questions.length;
+        const progress = ((currentIndex + 1) / total) * 100;
+
+        counterText.textContent = `${currentIndex + 1} / ${total}`;
+        progressFill.style.width = `${progress}%`;
+        scoreDisplay.textContent = `${score} pts`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        let html = `
+            <div class="question-card">
+                <div class="question-text">
+                    <span class="q-icon">🧠</span> ${q.q}
+                </div>
+                <div class="options-list" id="optionsList">
+        `;
+        q.opts.forEach((opt, idx) => {
+            html += `
+                <label class="option-item" data-index="${idx}">
+                    <input type="radio" name="question" value="${idx}" />
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </label>
+            `;
+        });
+        html += `
+                </div>
+                <div class="feedback-box" id="feedbackBox">
+                    <div id="feedbackContent"></div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="checkBtn" disabled>✅ Verificar</button>
+                <button class="btn btn-secondary" id="nextBtn" disabled>➡️ Siguiente</button>
+            </div>
+        `;
+
+        mainEl.innerHTML = html;
+
+        const options = document.querySelectorAll('.option-item');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const feedbackBox = document.getElementById('feedbackBox');
+        let selected = null;
+
+        options.forEach(opt => {
+            opt.addEventListener('click', function() {
+                if (answered) return;
+                options.forEach(o => {
+                    o.classList.remove('selected');
+                    o.querySelector('input[type="radio"]').checked = false;
+                });
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+                selected = parseInt(this.dataset.index);
+                checkBtn.disabled = false;
+            });
+            const radio = opt.querySelector('input[type="radio"]');
+            radio.addEventListener('change', function() {
+                if (answered) return;
+                options.forEach(o => o.classList.remove('selected'));
+                const parent = this.closest('.option-item');
+                parent.classList.add('selected');
+                selected = parseInt(parent.dataset.index);
+                checkBtn.disabled = false;
+            });
+        });
+
+        checkBtn.addEventListener('click', function() {
+            if (answered || selected === null) return;
+            answered = true;
+            const isCorrect = (selected === q.correct);
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+            }
+            scoreDisplay.textContent = `${score} pts`;
+
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                const radio = opt.querySelector('input[type="radio"]');
+                radio.disabled = true;
+                if (idx === q.correct) opt.classList.add('correct');
+                else if (idx === selected && !isCorrect) opt.classList.add('wrong');
+            });
+
+            const icon = isCorrect ? '🎉' : '😅';
+            const resultText = isCorrect ? '¡Correcto!' : 'Incorrecto.';
+            let extraMsg = '';
+            if (isCorrect && streak >= 3) extraMsg = ` ¡Racha de ${streak}! 🔥`;
+            else if (!isCorrect) extraMsg = ' Sigue practicando, lo lograrás. 💪';
+
+            feedbackBox.classList.add('show');
+            document.getElementById('feedbackContent').innerHTML = `
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="result-icon">${icon}</span>
+                    <strong>${resultText}</strong>
+                    <span style="margin-left:auto; font-weight:600; color:#1a6a8a;">${extraMsg}</span>
+                </div>
+                <div class="explanation">${q.expl}</div>
+            `;
+            checkBtn.disabled = true;
+            nextBtn.disabled = false;
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (!answered) return;
+            if (currentIndex < total - 1) {
+                currentIndex++;
+                answered = false;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        });
+    }
+
+    function showResult() {
+        const total = questions.length;
+        const pct = Math.round((score / total) * 100);
+        let msg = '';
+        let emoji = '';
+        if (pct === 100) { msg = '¡Excelente! Dominas todas las cardiopatías.'; emoji = '🏆'; }
+        else if (pct >= 80) { msg = 'Muy bien, tienes un conocimiento sólido.'; emoji = '💪'; }
+        else if (pct >= 60) { msg = 'Buen esfuerzo, repasa los puntos clave.'; emoji = '📘'; }
+        else { msg = 'Sigue practicando, revisa las fichas con calma.'; emoji = '📖'; }
+
+        mainEl.innerHTML = `
+            <div class="result-screen">
+                <div style="font-size:2rem; font-weight:700; color:#0b1a26;">¡Has completado el entrenamiento!</div>
+                <div class="big-score">${score} / ${total}</div>
+                <div class="message"><span class="emoji">${emoji}</span> ${msg}</div>
+                <button class="btn btn-success" id="restartBtn">🔄 Reiniciar entrenamiento</button>
+            </div>
+        `;
+        document.getElementById('restartBtn').addEventListener('click', function() {
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            answered = false;
+            renderQuestion();
+        });
+        counterText.textContent = `${total} / ${total}`;
+        progressFill.style.width = '100%';
+        scoreDisplay.textContent = `${score} pts`;
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
